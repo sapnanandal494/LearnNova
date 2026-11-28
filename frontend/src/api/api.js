@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Base API URL with environment variable support or Vite proxy fallback
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+// Base API URL — empty string means no backend (Cloudflare Pages without Railway)
+// Set VITE_API_BASE_URL=https://your-railway-app.up.railway.app/api in Cloudflare env vars
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -27,7 +28,17 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    console.warn('[API Client Warning]', error.message);
+    const status = error?.response?.status;
+    console.warn('[API Client Warning]', error.message, 'status:', status);
+
+    // On network/server errors (no backend), resolve with empty safe payload
+    // so individual pages can render with their own fallback/demo data
+    if (!error.response || status >= 500 || error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED') {
+      console.info('[API] Backend unreachable — using offline fallback');
+      return Promise.resolve({ success: false, data: [], count: 0, offline: true, message: 'Offline mode' });
+    }
+
+    // 401 / 403 auth errors — still reject so login pages work correctly
     return Promise.reject(error.response?.data || error);
   }
 );
