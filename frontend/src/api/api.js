@@ -2,7 +2,9 @@ import axios from 'axios';
 
 // Base API URL — empty string means no backend (Cloudflare Pages without Railway)
 // Set VITE_API_BASE_URL=https://your-railway-app.up.railway.app/api in Cloudflare env vars
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+// In production: set VITE_API_BASE_URL in Cloudflare env vars to your backend URL
+// In development: proxied to localhost:5000 via vite.config.js proxy
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
