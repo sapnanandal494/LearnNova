@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config({ path: path.resolve(__dirname, '.env'), override: true });  // backend/.env always wins
 
-import { connectDB } from './config/db.js';
+import { connectDB, isDbConnected } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import assignmentRoutes from './routes/assignmentRoutes.js';
@@ -61,7 +61,7 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     service: 'LearnNova Education Platform Backend',
     version: '1.0.0',
-    database: process.env.MONGODB_URI ? 'configured' : 'in-memory'
+    database: isDbConnected ? 'connected' : 'in-memory'
   });
 });
 
@@ -105,10 +105,14 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server
+const publicUrl = process.env.RAILWAY_PUBLIC_DOMAIN
+  ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
+  : `http://localhost:${PORT}`;
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
-  console.log(`🚀 LearnNova Server is listening on http://localhost:${PORT}`);
-  console.log(`📡 REST API Base: http://localhost:${PORT}/api`);
-  console.log(`🩺 Health Check: http://localhost:${PORT}/api/health`);
+  console.log(`🚀 LearnNova Server is listening on ${publicUrl} (port ${PORT})`);
+  console.log(`📡 REST API Base: ${publicUrl}/api`);
+  console.log(`🩺 Health Check: ${publicUrl}/api/health`);
   console.log(`=======================================================`);
 });
