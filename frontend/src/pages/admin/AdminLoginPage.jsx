@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../../api/api';
 
 export default function AdminLoginPage() {
   const [form, setForm] = useState({ username: '', password: '' });
@@ -13,7 +14,7 @@ export default function AdminLoginPage() {
     setError('');
     setLoading(true);
     try {
-      const res = await axios.post('/api/admin/login', form);
+      const res = await axios.post(`${API_BASE_URL}/admin/login`, form);
       if (res.data.success) {
         localStorage.setItem('adminToken', res.data.token);
         localStorage.setItem('adminUser', JSON.stringify(res.data.admin));

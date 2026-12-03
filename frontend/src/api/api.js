@@ -4,7 +4,7 @@ import axios from 'axios';
 // Set VITE_API_BASE_URL=https://your-railway-app.up.railway.app/api in Cloudflare env vars
 // In production: set VITE_API_BASE_URL in Cloudflare env vars to your backend URL
 // In development: proxied to localhost:5000 via vite.config.js proxy
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -28,7 +28,14 @@ api.interceptors.request.use(
 
 // Response interceptor for unified response handling
 api.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    // If an SPA fallback served index.html for a missing /api route, treat as offline mode
+    if (typeof response.data === 'string' && response.data.trim().startsWith('<')) {
+      console.info('[API] Received HTML instead of JSON — using offline fallback');
+      return { success: false, data: [], count: 0, offline: true, message: 'Offline mode' };
+    }
+    return response.data;
+  },
   (error) => {
     const status = error?.response?.status;
     console.warn('[API Client Warning]', error.message, 'status:', status);

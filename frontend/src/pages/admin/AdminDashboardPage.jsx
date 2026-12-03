@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../../api/api';
 
 function useAdminApi(endpoint) {
   const [data, setData] = useState(null);
@@ -10,7 +11,7 @@ function useAdminApi(endpoint) {
   const refetch = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`/api/admin/${endpoint}`, {
+      const res = await axios.get(`${API_BASE_URL}/admin/${endpoint}`, {
         headers: { 'x-admin-token': token },
       });
       setData(res.data);
@@ -47,18 +48,18 @@ export default function AdminDashboardPage() {
   };
 
   const toggleUser = async (id) => {
-    await axios.patch(`/api/admin/users/${id}/toggle`, {}, { headers: { 'x-admin-token': token } });
+    await axios.patch(`${API_BASE_URL}/admin/users/${id}/toggle`, {}, { headers: { 'x-admin-token': token } });
     refetchUsers();
   };
 
   const deleteUser = async (id) => {
     if (!window.confirm('Delete this user permanently?')) return;
-    await axios.delete(`/api/admin/users/${id}`, { headers: { 'x-admin-token': token } });
+    await axios.delete(`${API_BASE_URL}/admin/users/${id}`, { headers: { 'x-admin-token': token } });
     refetchUsers();
   };
 
   const toggleCourse = async (id) => {
-    await axios.patch(`/api/admin/courses/${id}/toggle`, {}, { headers: { 'x-admin-token': token } });
+    await axios.patch(`${API_BASE_URL}/admin/courses/${id}/toggle`, {}, { headers: { 'x-admin-token': token } });
     refetchCourses();
   };
 
