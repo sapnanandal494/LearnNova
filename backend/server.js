@@ -65,31 +65,30 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Root Welcome Route
-app.get('/', (req, res) => {
-  res.json({
-    message: 'Welcome to LearnNova Backend API',
-    endpoints: {
-      auth: '/api/auth',
-      courses: '/api/courses',
-      assignments: '/api/assignments',
-      quizzes: '/api/quizzes',
-      lectures: '/api/lectures',
-      materials: '/api/materials',
-      dashboard: '/api/dashboard/overview',
-      ai: '/api/ai/ask',
-      health: '/api/health'
-    }
-  });
-});
-
-// Serve frontend static build if available
+// Serve frontend static build if available, otherwise show API welcome JSON
 const frontendDist = path.resolve(__dirname, '../frontend/dist');
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
     res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({
+      message: 'Welcome to LearnNova Backend API',
+      endpoints: {
+        auth: '/api/auth',
+        courses: '/api/courses',
+        assignments: '/api/assignments',
+        quizzes: '/api/quizzes',
+        lectures: '/api/lectures',
+        materials: '/api/materials',
+        dashboard: '/api/dashboard/overview',
+        ai: '/api/ai/ask',
+        health: '/api/health'
+      }
+    });
   });
 }
 
